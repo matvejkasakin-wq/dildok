@@ -40,7 +40,7 @@
 </head>
 <body>
 
-    <div class="fixed top-0 left-0 right-0 z-20 max-w-[500px] mx-auto flex justify-between items-center p-4 bg-gradient-to-b from-black/70 to-transparent">
+    <div class="fixed top-0 left-0 right-0 z-20 max-w-md mx-auto flex justify-between items-center p-4 bg-gradient-to-b from-black/70 to-transparent">
         <div class="font-bold text-lg">VibeTok</div>
         <div class="text-sm font-semibold border-b-2 border-white pb-1">Рекомендации</div>
         <button id="mute-btn" class="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full text-xs">🔇 Звук</button>
@@ -48,12 +48,12 @@
 
     <div id="feed"></div>
 
-    <div class="fixed bottom-0 left-0 right-0 z-20 max-w-[500px] mx-auto flex justify-around items-center py-3 bg-black/90 backdrop-blur-md border-t border-white/10">
+    <div class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto flex justify-around items-center py-3 bg-black/90 backdrop-blur-md border-t border-white/10">
         <button class="flex flex-col items-center text-xs text-white">
             <span class="text-xl mb-0.5">🏠</span>Главная
         </button>
-        <label class="cursor-pointer bg-gradient-to-r from-cyan-400 via-white to-rose-500 p-[2px] rounded-xl active:scale-95 transition">
-            <div class="bg-black px-5 py-1.5 rounded-[10px] font-bold text-lg text-white">+</div>
+        <label class="cursor-pointer bg-gradient-to-r from-cyan-400 via-white to-rose-500 p-0.5 rounded-xl active:scale-95 transition">
+            <div class="bg-black px-5 py-1.5 rounded-xl font-bold text-lg text-white">+</div>
             <input type="file" id="upload-input" accept="video/*" class="hidden">
         </label>
         <button id="profile-btn" class="flex flex-col items-center text-xs text-white/70">
@@ -61,7 +61,7 @@
         </button>
     </div>
 
-    <div id="comments-drawer" class="fixed inset-x-0 bottom-0 z-40 max-w-[500px] mx-auto h-[65dvh] bg-zinc-900 rounded-t-2xl flex flex-col drawer-closed border-t border-white/10">
+    <div id="comments-drawer" class="fixed inset-x-0 bottom-0 z-40 max-w-md mx-auto h-3/5 bg-zinc-900 rounded-t-2xl flex flex-col drawer-closed border-t border-white/10">
         <div class="flex justify-between items-center p-4 border-b border-white/10">
             <span id="comments-count-title" class="font-bold text-sm">Комментарии</span>
             <button onclick="closeComments()" class="text-white/60 text-xl px-2">✕</button>
@@ -76,42 +76,42 @@
     <script>
         const tg = window.Telegram.WebApp;
         tg.ready();
-        tg.expand(); // Разворачиваем на весь экран Telegram
+        tg.expand();
         tg.setHeaderColor('#000000');
         tg.setBackgroundColor('#000000');
 
-        const tgUser = tg.initDataUnsafe?.user;
-        const currentUsername = tgUser ? `@${tgUser.username || tgUser.first_name}` : '@гость';
+        const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        const currentUsername = tgUser ? '@' + (tgUser.username || tgUser.first_name) : '@гость';
 
-        let videos = [
+        const videos = new Array(
             {
                 id: 1,
-                url: 'https://mixkit.co',
+                url: 'https://googleapis.com',
                 user: '@neon_vibes',
-                desc: 'Ночной вайб ✨ #вайбкодинг #telegram',
+                desc: 'Первый ролик в VibeTok! 🔥 Свайпай вверх #вайбкодинг',
                 likes: 1420,
                 liked: false,
-                comments: [{ user: '@alex', text: 'Работает прямо в ТГ!' }]
+                comments: new Array({ user: '@alex', text: 'Работает прямо в ТГ!' })
             },
             {
                 id: 2,
-                url: 'https://mixkit.co',
+                url: 'https://googleapis.com',
                 user: '@ocean_mood',
-                desc: 'Залипательные волны 🌊',
+                desc: 'Второй ролик в ленте 🌊 Двойной тап ставит лайк!',
                 likes: 854,
                 liked: false,
-                comments: []
+                comments: new Array()
             },
             {
                 id: 3,
-                url: 'https://mixkit.co',
+                url: 'https://googleapis.com',
                 user: '@nature_daily',
-                desc: 'Весна уже близко 🌸',
+                desc: 'Третий ролик 🎬 Жми плюсик снизу, чтобы загрузить своё видео',
                 likes: 3290,
                 liked: false,
-                comments: []
+                comments: new Array()
             }
-        ];
+        );
 
         let isMuted = true;
         let activeVideoIdForComments = null;
@@ -125,7 +125,7 @@
         });
 
         document.getElementById('profile-btn').addEventListener('click', () => {
-            tg.showAlert(`Ты вошел как: ${currentUsername}`);
+            tg.showAlert('Ты вошел как: ' + currentUsername);
         });
 
         function renderFeed() {
@@ -134,7 +134,7 @@
                 const card = document.createElement('div');
                 card.className = 'video-card';
                 card.innerHTML = `
-                    <video src="${video.url}" loop playsinline ${isMuted ? 'muted' : ''}></video>
+                    <video src="${video.url}" loop playsinline webkit-playsinline ${isMuted ? 'muted' : ''}></video>
                     <div class="pause-indicator hidden absolute text-6xl text-white/80 pointer-events-none">▶</div>
                     <div class="absolute bottom-20 left-4 right-16 z-10 pointer-events-none">
                         <div class="font-bold text-base mb-1">${video.user}</div>
@@ -194,4 +194,3 @@
             if (!video) return;
             video.liked = !video.liked;
             video.likes += video.liked ? 1 : -1;
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium'); // Вибрация iPad/iPhone
